@@ -5,7 +5,7 @@ import fs from "fs";
 console.log("Logs from your program will appear here!");
 const calculateExpireObject = (map: Map<any, any>) => {
   map.forEach((val, key) => {
-    if (val.createdAt <= val?.expireOn) {
+    if (val.createdAt <= val?.expireOn || new Date() <= val?.expireOn) {
       map.delete(key);
     }
   });
