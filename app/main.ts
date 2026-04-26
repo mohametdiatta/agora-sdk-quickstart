@@ -53,7 +53,7 @@ const server: net.Server = net.createServer((connection: net.Socket) => {
         map.set(key, options);
         connection.write(`+OK\r\n`);
       } else if (command === "GET") {
-        calculateExpireObject(map);
+        // calculateExpireObject(map);
 
         const key = lines[4];
         if (!map.has(key)) {
