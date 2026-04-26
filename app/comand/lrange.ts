@@ -1,55 +1,39 @@
 import type { ICommandProps } from "../types";
 
-// const getRange = (stops: number[]) => {
-//   const result: number[] = [];
+const resolveIndices = (len: number, start: number, end: number) => {
+  let s = start < 0 ? len + start : start;
+  let e = end < 0 ? len + end : end;
 
-//   for (let i = 0; i < stops.length - 1; i++) {
-//     const start = stops[i];
-//     const end = stops[i + 1];
-//     const step = start <= end ? 1 : -1;
+  s = Math.max(s, 0);
+  e = Math.min(e, len - 1);
 
-//     for (let j = start; j !== end; j += step) {
-//       result.push(j);
-//     }
-//   }
+  if (s > e) return [];
 
-//   result.push(stops[stops.length - 1]);
-//   return result;
-// };
-//
-const getRange = (start: number, end: number) => {
-  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  return Array.from({ length: e - s + 1 }, (_, i) => s + i);
 };
-export const lRangeCommand = ({
-  connection,
-  lines,
-  map,
-  command,
-}: ICommandProps) => {
+
+export const lRangeCommand = ({ connection, lines, map }: ICommandProps) => {
   const key = lines[4];
-  const range: any[] = [];
+
   if (!map.has(key)) {
     connection.write(`*0\r\n`);
     return;
   }
 
-  if (lines.length >= 6) {
-    var i = 6;
-    while (lines.length - 1 >= i) {
-      range.push(parseInt(lines[i]));
-      i += 2;
-    }
+  const range: number[] = [];
+  let i = 6;
+  while (i <= lines.length - 1) {
+    range.push(parseInt(lines[i]));
+    i += 2;
   }
 
-  const rangeIndex = getRange(range[0], range[1]);
-  let list = map.get(key).value as any[];
-  const response: any[] = [];
-  for (const index of rangeIndex) {
-    const founded = list?.[index];
-    if (founded) {
-      response.push(`$${founded?.length}\r\n${founded}\r\n`);
-    }
-  }
+  const list = map.get(key).value as string[];
+  const indices = resolveIndices(list.length, range[0], range[1]);
 
-  connection.write(`*${response?.length}\r\n${response?.join("")}`);
+  const response = indices
+    .map((index) => list[index])
+    .filter(Boolean)
+    .map((val) => `$${val.length}\r\n${val}\r\n`);
+
+  connection.write(`*${response.length}\r\n${response.join("")}`);
 };
