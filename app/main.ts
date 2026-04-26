@@ -4,8 +4,9 @@ import fs from "fs";
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 console.log("Logs from your program will appear here!");
 const calculateExpireObject = (map: Map<any, any>) => {
+  const now = new Date();
   map.forEach((val, key) => {
-    if (val.createdAt <= val?.expireOn || new Date() <= val?.expireOn) {
+    if (val?.expireOn && now >= val.expireOn) {
       map.delete(key);
     }
   });
@@ -53,7 +54,7 @@ const server: net.Server = net.createServer((connection: net.Socket) => {
         map.set(key, options);
         connection.write(`+OK\r\n`);
       } else if (command === "GET") {
-        // calculateExpireObject(map);
+        calculateExpireObject(map);
 
         const key = lines[4];
         if (!map.has(key)) {
