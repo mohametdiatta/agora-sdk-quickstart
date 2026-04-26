@@ -50,17 +50,24 @@ const server: net.Server = net.createServer((connection: net.Socket) => {
         connection.write(`$${val.length}\r\n${val}\r\n`);
       } else if (command === "RPUSH") {
         const key = lines[4];
-        const value = lines[6];
+        const value: any[] = [];
+        if (lines.length >= 6) {
+          var i = 6;
+          while (lines.length - 1 >= i) {
+            value.push(lines[i]);
+            i += 2;
+          }
+        }
         let list = [];
         if (!map.has(key)) {
-          list.push(value);
+          list = [...value];
           const options: any = { createdAt: new Date(), value: list };
           map.set(key, options);
           connection.write(`:${list.length}\r\n`);
         } else {
           const options = map.get(key);
-          const list = map.get(key).value;
-          list.push(value);
+          let list = map.get(key).value;
+          list = [...list, ...value];
           map.set(key, { ...options, value: list });
           connection.write(`:${list.length}\r\n`);
         }
