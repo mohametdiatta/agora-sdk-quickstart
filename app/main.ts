@@ -18,7 +18,7 @@ const server: net.Server = net.createServer((connection: net.Socket) => {
     calculateExpireObject(map);
     const input = data.toString();
     const lines = input.split("\r\n");
-
+    console.log({ lines, input });
     if (lines[0].startsWith("*")) {
       const numElements = parseInt(lines[0].substring(1));
       const command = lines[2].toUpperCase();
@@ -48,6 +48,22 @@ const server: net.Server = net.createServer((connection: net.Socket) => {
         }
         const val = map.get(key).value;
         connection.write(`$${val.length}\r\n${val}\r\n`);
+      } else if (command === "RPUSH") {
+        const key = lines[4];
+        const value = lines[6];
+        let list = [];
+        if (!map.has(key)) {
+          list.push(value);
+          const options: any = { createdAt: new Date(), value: list };
+          map.set(key, options);
+          connection.write(`:${list.length}\r\n`);
+        } else {
+          const options = map.get(key);
+          const list = map.get(key).value;
+          list.push(value);
+          map.set(key, { ...options, value: list });
+          connection.write(`:${list.length}\r\n`);
+        }
       }
     }
   });
