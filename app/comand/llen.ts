@@ -11,6 +11,6 @@ export const lLenCommand = ({
     let list = map.get(key).value;
     connection.write(`:${list.length}\r\n`);
   } else {
-    connection.write(`*0\r\n`);
+    connection.write(`:0\r\n`);
   }
 };
