@@ -9,6 +9,7 @@ export enum ECommand {
   RPUSH = "RPUSH",
   LRANGE = "LRANGE",
   LPUSH = "LPUSH",
+  LLEN = "LLEN",
 }
 export interface ICommandProps {
   command: ECommand;
