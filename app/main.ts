@@ -8,6 +8,7 @@ import { pRushCommand } from "./comand/prush";
 import { lRangeCommand } from "./comand/lrange";
 import { lPushCommand } from "./comand/lpush";
 import { lLenCommand } from "./comand/llen";
+import { lPopCommand } from "./comand/lpop";
 
 console.log("Logs from your program will appear here!");
 
@@ -31,6 +32,7 @@ const handler: Record<string, Function> = {
   [ECommand.LRANGE]: lRangeCommand,
   [ECommand.LPUSH]: lPushCommand,
   [ECommand.LLEN]: lLenCommand,
+  [ECommand.LPOP]: lPopCommand,
 };
 const server: net.Server = net.createServer((connection: net.Socket) => {
   connection.on("data", (data: Buffer) => {
